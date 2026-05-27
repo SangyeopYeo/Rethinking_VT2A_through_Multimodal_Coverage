@@ -1,0 +1,8 @@
+{
+  "task_id": "vt2a",
+  "sample_id": "sample-3",
+  "order": 3,
+  "caption": "TODO: caption for vt2a sample-3",
+  "input_text": "Tap dancing",
+  "input_video": "videos/_inputs/vt2a/sample-3.mp4"
+}

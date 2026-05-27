@@ -1,0 +1,70 @@
+---
+interface Props {
+  id: string;
+  label?: string;
+  level?: 2 | 3;
+  titleHidden?: boolean;
+}
+const { id, label, level = 2, titleHidden = false } = Astro.props;
+const Tag = `h${level}` as 'h2' | 'h3';
+---
+<header class:list={["section-heading", titleHidden && "is-title-hidden"]}>
+  {label && (
+    <span class="section-heading__label mono">
+      <span class="section-heading__dot" aria-hidden="true"></span>
+      <span>{label}</span>
+      <span class="section-heading__line" aria-hidden="true"></span>
+    </span>
+  )}
+  <Tag
+    id={id}
+    class:list={["section-heading__title", titleHidden && "visually-hidden"]}
+  >
+    <slot />
+  </Tag>
+</header>
+
+<style>
+  .section-heading {
+    margin-top: var(--space-8);
+    margin-bottom: var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  /* When the title is hidden, tighten the spacing so the // label sits on its own */
+  .section-heading.is-title-hidden { margin-bottom: var(--space-4); }
+  .section-heading__label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-fg-muted);
+    font-size: var(--fs-sm);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .section-heading__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--gradient-accent);
+    box-shadow: 0 0 8px var(--color-accent-glow);
+    flex-shrink: 0;
+  }
+  .section-heading__line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--color-border-strong), transparent);
+    max-width: 120px;
+  }
+  .section-heading__title {
+    margin: 0;
+    background: linear-gradient(180deg, #fff 0%, color-mix(in oklab, #fff 85%, var(--color-accent)) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  @media (max-width: 640px) {
+    .section-heading { margin-top: var(--space-7); }
+  }
+</style>

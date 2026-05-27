@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Teaser figure placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0e0e16"/>
+      <stop offset="100%" stop-color="#1a1a25"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="50%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="35%" r="55%">
+      <stop offset="0%" stop-color="#8b8cf8" stop-opacity="0.32"/>
+      <stop offset="60%" stop-color="#8b8cf8" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#8b8cf8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" x="0" y="0" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="rgba(255,255,255,0.06)"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <rect width="1280" height="720" fill="url(#dots)"/>
+  <rect width="1280" height="720" fill="url(#glow)"/>
+
+  <!-- Decorative waveform suggesting audio output -->
+  <g transform="translate(0 480)" fill="none" stroke="url(#accent)" stroke-width="2" stroke-linecap="round" opacity="0.85">
+    <path d="M120 0 L120 -40 M150 0 L150 -90 M180 0 L180 -60 M210 0 L210 -120 M240 0 L240 -80 M270 0 L270 -150 M300 0 L300 -100 M330 0 L330 -170 M360 0 L360 -140 M390 0 L390 -200 M420 0 L420 -160 M450 0 L450 -220 M480 0 L480 -180 M510 0 L510 -230 M540 0 L540 -190 M570 0 L570 -250 M600 0 L600 -200 M630 0 L630 -240 M660 0 L660 -180 M690 0 L690 -220 M720 0 L720 -160 M750 0 L750 -200 M780 0 L780 -140 M810 0 L810 -180 M840 0 L840 -120 M870 0 L870 -160 M900 0 L900 -90 M930 0 L930 -130 M960 0 L960 -70 M990 0 L990 -100 M1020 0 L1020 -50 M1050 0 L1050 -80 M1080 0 L1080 -40 M1110 0 L1110 -60 M1140 0 L1140 -30"/>
+  </g>
+
+  <!-- Headline -->
+  <g transform="translate(640 260)" text-anchor="middle" font-family="Inter, -apple-system, sans-serif">
+    <text fill="#a5b4fc" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="20" letter-spacing="6">// TEASER</text>
+    <text y="80" fill="#f3f3f7" font-size="56" font-weight="600" letter-spacing="-1">Drop your figure here</text>
+    <text y="130" fill="#b2b2c2" font-size="22">
+      Replace <tspan font-family="ui-monospace, monospace" fill="#a5b4fc">public/images/teaser.svg</tspan>
+    </text>
+    <text y="160" fill="#6c6c7d" font-family="ui-monospace, monospace" font-size="16">— or set paper.teaser_video to use a clip instead</text>
+  </g>
+</svg>

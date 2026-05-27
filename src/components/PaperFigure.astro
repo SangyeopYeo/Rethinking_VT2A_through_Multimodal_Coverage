@@ -1,0 +1,205 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+
+interface Props {
+  pdf?: string;
+  image?: string;
+  video?: string;
+  ariaLabel?: string;
+  /** Hint shown inside the placeholder card when no asset is provided */
+  placeholderHint?: string;
+}
+
+const { pdf, image, video, ariaLabel, placeholderHint } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const join = (p: string) => `${base}${p}`.replace(/\/+/g, '/');
+
+function readPdfAspect(relPath: string): number | null {
+  try {
+    const abs = path.join(process.cwd(), 'public', relPath);
+    if (!fs.existsSync(abs)) return null;
+    const text = fs.readFileSync(abs, 'latin1');
+    const m = text.match(/\/MediaBox\s*\[\s*([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s*\]/);
+    if (!m) return null;
+    const w = parseFloat(m[3]) - parseFloat(m[1]);
+    const h = parseFloat(m[4]) - parseFloat(m[2]);
+    if (!isFinite(w) || !isFinite(h) || w <= 0 || h <= 0) return null;
+    return w / h;
+  } catch { return null; }
+}
+
+const pdfAspect = pdf && !video ? readPdfAspect(pdf) : null;
+const hasAsset = !!(video || pdf || image);
+const label = ariaLabel ?? 'Figure';
+---
+<figure class="pfig">
+  {hasAsset ? (
+    <div
+      class:list={["pfig__frame", pdf && !video && "is-pdf"]}
+      style={pdfAspect && pdf && !video ? `aspect-ratio:${pdfAspect};` : undefined}
+    >
+      {video ? (
+        <video
+          src={join(video)}
+          muted loop autoplay playsinline preload="metadata"
+          aria-label={label}
+        ></video>
+      ) : pdf ? (
+        <div class="pfig__pdf-stage">
+          <canvas
+            class="pfig__canvas"
+            data-pdf-src={join(pdf)}
+            aria-label={`${label} (PDF, rendered to canvas)`}
+            role="img"
+          ></canvas>
+          <noscript>
+            <a class="pfig__pdf-link" href={join(pdf)} target="_blank" rel="noopener noreferrer">
+              Open the PDF ↗
+            </a>
+          </noscript>
+        </div>
+      ) : (
+        <img src={join(image!)} alt={label} />
+      )}
+    </div>
+  ) : (
+    <div class="pfig__frame pfig__frame--empty" role="img" aria-label={`${label} (placeholder)`}>
+      <div class="pfig__empty-inner">
+        <span class="pfig__empty-dot" aria-hidden="true"></span>
+        <p class="pfig__empty-title mono">figure pending</p>
+        {placeholderHint && (
+          <p class="pfig__empty-hint">{placeholderHint}</p>
+        )}
+      </div>
+    </div>
+  )}
+</figure>
+
+<style>
+  .pfig {
+    margin: 0 auto;
+    width: 100%;
+    /* Cap the figure width so the embedded PDF viewer never needs a scrollbar
+       — combined with the inner padding below, this guarantees the page fits
+       comfortably with a small margin instead of butting up against the edge. */
+    max-width: 920px;
+    position: relative;
+  }
+  .pfig__frame {
+    position: relative;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-lg), var(--shadow-glow);
+  }
+  .pfig__frame::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg,
+      color-mix(in oklab, var(--color-accent) 55%, transparent),
+      transparent 45%,
+      color-mix(in oklab, #a855f7 45%, transparent));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask-composite: exclude;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .pfig__frame video,
+  .pfig__frame img {
+    width: 100%;
+    height: auto;
+    display: block;
+    position: relative;
+    z-index: 0;
+  }
+  .pfig__frame.is-pdf {
+    background: #fafafa;
+    aspect-ratio: 16 / 9; /* fallback; inline style overrides with measured PDF aspect */
+    padding: clamp(10px, 1.6vw, 20px) clamp(16px, 2.4vw, 28px);
+    overflow: hidden;
+    position: relative;
+  }
+  /* The canvas-rendered PDF is sized to fit the padded stage exactly */
+  .pfig__pdf-stage {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .pfig__canvas {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    /* Width/height are set in pixels by pdf-canvas.ts */
+  }
+  .pfig__pdf-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 16px;
+    border-radius: var(--radius-md);
+    background: var(--gradient-accent);
+    color: #fff;
+    text-decoration: none;
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: var(--fs-sm);
+  }
+
+  /* ───── Empty / placeholder state ───── */
+  .pfig__frame--empty {
+    aspect-ratio: 16 / 9;
+    background: var(--color-bg-elevated);
+    border: 1px dashed var(--color-border-strong);
+    box-shadow: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pfig__frame--empty::before {
+    background: linear-gradient(135deg,
+      color-mix(in oklab, var(--color-accent) 25%, transparent),
+      transparent 60%);
+    opacity: 0.4;
+  }
+  .pfig__empty-inner {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-5);
+    max-width: 60ch;
+  }
+  .pfig__empty-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--gradient-accent);
+    box-shadow: 0 0 12px var(--color-accent-glow);
+    margin-bottom: var(--space-1);
+  }
+  .pfig__empty-title {
+    color: var(--color-fg-subtle);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-size: var(--fs-xs);
+  }
+  .pfig__empty-hint {
+    color: var(--color-fg-muted);
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+  }
+</style>
+
+<script>
+  // Load the shared canvas renderer (executes once per page)
+  import '@/scripts/pdf-canvas.ts';
+</script>

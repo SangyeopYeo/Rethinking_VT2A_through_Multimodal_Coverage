@@ -1,0 +1,531 @@
+---
+import { getCollection } from 'astro:content';
+import VideoCell from './VideoCell.astro';
+
+interface Props {
+  taskId: string;
+}
+const { taskId } = Astro.props;
+
+const allSamples = await getCollection('samples');
+const allModels = await getCollection('models');
+const allComparisons = await getCollection('comparisons');
+
+const samples = allSamples
+  .filter(s => s.data.task_id === taskId)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const models = allModels
+  .filter(m => m.data.task_id === taskId)
+  .sort((a, b) => {
+    if (a.data.is_ours && !b.data.is_ours) return -1;
+    if (!a.data.is_ours && b.data.is_ours) return 1;
+    return a.data.order - b.data.order;
+  });
+
+const findCell = (sampleId: string, modelId: string) =>
+  allComparisons.find(
+    c => c.data.task_id === taskId && c.data.sample_id === sampleId && c.data.model_id === modelId
+  );
+
+const hasNoData = samples.length === 0 || models.length === 0;
+const totalSamples = samples.length;
+const cols = models.length;
+---
+
+{hasNoData ? (
+  <p class="cgrid-empty mono muted">
+    No comparison data for task "{taskId}". Add samples and models in <code>src/content/</code>.
+  </p>
+) : (
+  <section
+    class="ccar"
+    data-task={taskId}
+    aria-roledescription="carousel"
+    aria-label={`Sample carousel for task ${taskId}`}
+    style={`--ccar-cols:${cols};--ccar-total:${totalSamples};`}
+  >
+    <div class="ccar__toolbar">
+      <p class="ccar__hint">
+        <span class="mono">Click ▶</span> on a model to play its output — <strong>one at a time</strong>.
+        Use <span class="mono">←/→</span> to switch samples.
+      </p>
+      <nav class="ccar__nav" aria-label="Sample navigation">
+        <button class="ccar__btn" type="button" data-ccar-prev aria-label="Previous sample">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6"></path>
+          </svg>
+        </button>
+        <span class="ccar__counter mono">
+          <span data-ccar-cur>1</span><span class="ccar__sep">/</span><span>{totalSamples}</span>
+        </span>
+        <button class="ccar__btn" type="button" data-ccar-next aria-label="Next sample">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18l6-6-6-6"></path>
+          </svg>
+        </button>
+      </nav>
+    </div>
+
+    <div class="ccar__viewport" tabindex="0" aria-live="polite">
+      <button
+        class="ccar__edge ccar__edge--prev"
+        type="button"
+        data-ccar-edge-prev
+        aria-label="Previous sample"
+        title="Previous sample (←)"
+      >
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6"></path>
+        </svg>
+        <span class="ccar__edge-label mono">prev</span>
+      </button>
+      <button
+        class="ccar__edge ccar__edge--next"
+        type="button"
+        data-ccar-edge-next
+        aria-label="Next sample"
+        title="Next sample (→)"
+      >
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18l6-6-6-6"></path>
+        </svg>
+        <span class="ccar__edge-label mono">next</span>
+      </button>
+
+      <div class="ccar__track" data-ccar-track>
+        {samples.map((s, i) => (
+          <article
+            class="ccar__panel"
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`Sample ${i + 1} of ${totalSamples}`}
+            data-ccar-panel={String(i)}
+          >
+            <header class="ccar__panel-head">
+              <span class="ccar__sample-id mono">// {s.data.sample_id}</span>
+              {s.data.input_text && (
+                <p class="ccar__sample-text">"{s.data.input_text}"</p>
+              )}
+            </header>
+
+            <div class="ccar__models">
+              {models.map(m => {
+                const cell = findCell(s.data.sample_id, m.data.model_id);
+                return (
+                  <VideoCell
+                    videoPath={cell?.data.video_path}
+                    posterPath={cell?.data.poster_path}
+                    modelId={m.data.model_id}
+                    modelName={m.data.display_name}
+                    sampleId={s.data.sample_id}
+                    isOurs={m.data.is_ours}
+                  />
+                );
+              })}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .cgrid-empty {
+    padding: var(--space-5);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-md);
+    text-align: center;
+  }
+
+  /* ───── Carousel container ───── */
+  .ccar { margin-block: var(--space-6); }
+
+  .ccar__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+    flex-wrap: wrap;
+  }
+  .ccar__hint {
+    color: var(--color-fg-muted);
+    font-size: var(--fs-sm);
+    max-width: 70ch;
+    line-height: 1.5;
+    margin: 0;
+  }
+  .ccar__hint .mono { color: var(--color-fg); }
+  .ccar__hint strong { color: var(--color-fg); font-weight: 600; }
+
+  .ccar__nav {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-shrink: 0;
+    padding: 4px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+  .ccar__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-md);
+    color: var(--color-fg-muted);
+    cursor: pointer;
+    transition: color var(--dur-fast) var(--ease-out),
+                background var(--dur-fast) var(--ease-out);
+  }
+  .ccar__btn:hover {
+    color: #fff;
+    background: var(--color-accent-soft);
+  }
+  .ccar__btn:disabled {
+    color: var(--color-fg-subtle);
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+  .ccar__btn:disabled:hover { background: transparent; color: var(--color-fg-subtle); }
+  .ccar__counter {
+    color: var(--color-fg-muted);
+    font-size: var(--fs-sm);
+    min-width: 3.5ch;
+    text-align: center;
+    user-select: none;
+  }
+  .ccar__counter [data-ccar-cur] { color: var(--color-fg); }
+  .ccar__sep { padding-inline: 4px; color: var(--color-fg-subtle); }
+
+  /* ───── Viewport + track ───── */
+  .ccar__viewport {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background:
+      linear-gradient(180deg, var(--color-surface) 0%, var(--color-bg-elevated) 100%);
+    box-shadow: var(--shadow-md);
+    outline: none;
+  }
+  .ccar__viewport::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, color-mix(in oklab, var(--color-accent) 25%, transparent), transparent 60%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask-composite: exclude;
+    pointer-events: none;
+  }
+  .ccar__viewport:focus-visible {
+    box-shadow: var(--shadow-md), 0 0 0 2px var(--color-accent);
+  }
+
+  .ccar__track {
+    display: flex;
+    width: calc(var(--ccar-total) * 100%);
+    transform: translateX(0);
+    transition: transform var(--dur-slow) var(--ease-out);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ccar__track { transition: none; }
+  }
+
+  /* ───── Panel ───── */
+  .ccar__panel {
+    flex: 0 0 calc(100% / var(--ccar-total));
+    padding: var(--space-5) calc(var(--space-5) + 72px);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+  @media (max-width: 720px) {
+    .ccar__panel { padding: var(--space-4) calc(var(--space-3) + 52px); }
+  }
+
+  .ccar__panel-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    max-width: var(--container-prose);
+  }
+  .ccar__sample-id {
+    color: var(--color-fg-subtle);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.04em;
+  }
+  .ccar__sample-text {
+    font-size: var(--fs-md);
+    line-height: 1.5;
+    color: var(--color-fg);
+    margin: 0;
+  }
+  .ccar__sample-caption {
+    font-size: var(--fs-sm);
+    color: var(--color-fg-muted);
+    font-style: italic;
+    margin: 0;
+  }
+
+  /* ───── Model grid ───── */
+  .ccar__models {
+    display: grid;
+    grid-template-columns: repeat(var(--ccar-cols), minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+  @media (max-width: 960px) {
+    .ccar__models { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 520px) {
+    .ccar__models { grid-template-columns: 1fr; }
+  }
+
+  /* ───── Floating edge arrows ───── */
+  .ccar__edge {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    background: color-mix(in oklab, var(--color-surface) 80%, transparent);
+    color: var(--color-fg);
+    border: 1px solid var(--color-border-strong);
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: var(--shadow-md);
+    backdrop-filter: saturate(140%) blur(10px);
+    -webkit-backdrop-filter: saturate(140%) blur(10px);
+    transition: background var(--dur-fast) var(--ease-out),
+                border-color var(--dur-fast) var(--ease-out),
+                color var(--dur-fast) var(--ease-out),
+                transform var(--dur-base) var(--ease-spring),
+                box-shadow var(--dur-base) var(--ease-out);
+  }
+  .ccar__edge--prev { left: 14px; }
+  .ccar__edge--next { right: 14px; }
+  .ccar__edge:hover {
+    background: var(--gradient-accent);
+    color: #fff;
+    border-color: transparent;
+    transform: translateY(-50%) scale(1.06);
+    box-shadow: var(--shadow-md), var(--shadow-glow);
+  }
+  .ccar__edge:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+  .ccar__edge[hidden] { display: none !important; }
+  .ccar__edge-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: inherit;
+    text-transform: uppercase;
+    line-height: 1;
+    opacity: 0.85;
+  }
+  @media (max-width: 720px) {
+    .ccar__edge { width: 44px; height: 44px; }
+    .ccar__edge svg { width: 20px; height: 20px; }
+    .ccar__edge-label { display: none; }
+    .ccar__edge--prev { left: 6px; }
+    .ccar__edge--next { right: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ccar__edge:hover { transform: translateY(-50%); }
+  }
+
+  /* (vcell-* styles moved to VideoCell.astro for proper scoped-CSS matching) */
+</style>
+
+<script>
+  /*
+   * Sample carousel + single-cell playback (no input video — removed).
+   *   - One sample panel at a time, ← / → / dot-less.
+   *   - Click ▶ on a cell  →  that cell plays unmuted from t=0; everything
+   *     else stops + resets. Click again to pause (toggle).
+   *   - Video does NOT loop; natural end releases the active state.
+   *   - First-frame thumbnail trick: seek to t=0.001 after loadedmetadata.
+   */
+  (() => {
+    const carousels = document.querySelectorAll<HTMLElement>('.ccar');
+
+    let globalActive: { stop: () => void } | null = null;
+
+    carousels.forEach(car => {
+      const track = car.querySelector<HTMLElement>('[data-ccar-track]');
+      const panels = car.querySelectorAll<HTMLElement>('[data-ccar-panel]');
+      const total = panels.length;
+      const prevBtn = car.querySelector<HTMLButtonElement>('[data-ccar-prev]');
+      const nextBtn = car.querySelector<HTMLButtonElement>('[data-ccar-next]');
+      const edgePrev = car.querySelector<HTMLButtonElement>('[data-ccar-edge-prev]');
+      const edgeNext = car.querySelector<HTMLButtonElement>('[data-ccar-edge-next]');
+      const counter = car.querySelector<HTMLElement>('[data-ccar-cur]');
+      const viewport = car.querySelector<HTMLElement>('.ccar__viewport');
+
+      const allCellVideos = car.querySelectorAll<HTMLVideoElement>('[data-cgrid-video]');
+
+      let activeCell: HTMLElement | null = null;
+      let index = 0;
+
+      // First-frame thumbnail
+      const primeFirstFrame = (v: HTMLVideoElement) => {
+        const seek = () => {
+          if (v.readyState >= 1) {
+            try { v.currentTime = 0.001; } catch (_) {}
+          }
+        };
+        if (v.readyState >= 1) seek();
+        else v.addEventListener('loadedmetadata', seek, { once: true });
+      };
+      allCellVideos.forEach(primeFirstFrame);
+
+      const resetMedia = (v: HTMLVideoElement) => {
+        v.pause();
+        try { v.currentTime = 0.001; } catch (_) {}
+        v.muted = true;
+      };
+
+      const stopAll = () => {
+        allCellVideos.forEach(resetMedia);
+        car.querySelectorAll('.vcell.is-active').forEach(c => c.classList.remove('is-active'));
+        activeCell = null;
+        if (globalActive && globalActive.stop === stopAll) globalActive = null;
+      };
+
+      const releaseActive = () => {
+        if (activeCell) {
+          const v = activeCell.querySelector<HTMLVideoElement>('[data-cgrid-video]');
+          if (v) resetMedia(v);
+          activeCell.classList.remove('is-active');
+          activeCell = null;
+        }
+        if (globalActive && globalActive.stop === stopAll) globalActive = null;
+      };
+
+      const focusCell = (target: HTMLVideoElement) => {
+        if (globalActive && globalActive.stop !== stopAll) globalActive.stop();
+
+        allCellVideos.forEach(v => { if (v !== target) resetMedia(v); });
+        car.querySelectorAll('.vcell.is-active').forEach(c => c.classList.remove('is-active'));
+
+        try { target.currentTime = 0; } catch (_) {}
+        target.muted = false;
+        const p = target.play();
+        if (p && typeof p.then === 'function') p.catch(() => {});
+
+        const cell = target.closest<HTMLElement>('.vcell');
+        if (cell) {
+          cell.classList.add('is-active');
+          activeCell = cell;
+        }
+        globalActive = { stop: stopAll };
+      };
+
+      const toggleCell = (target: HTMLVideoElement) => {
+        const cell = target.closest<HTMLElement>('.vcell');
+        if (cell && cell.classList.contains('is-active')) {
+          releaseActive();
+        } else {
+          focusCell(target);
+        }
+      };
+
+      allCellVideos.forEach(v => {
+        v.addEventListener('click', () => toggleCell(v));
+        v.addEventListener('ended', () => {
+          if (activeCell?.contains(v)) releaseActive();
+        });
+      });
+      car.querySelectorAll<HTMLButtonElement>('[data-cgrid-play]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const v = btn.parentElement?.querySelector<HTMLVideoElement>('[data-cgrid-video]');
+          if (v) toggleCell(v);
+        });
+      });
+      car.querySelectorAll<HTMLButtonElement>('[data-cgrid-fullscreen]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const cell = btn.closest('.vcell');
+          const video = cell?.querySelector<HTMLVideoElement>('[data-cgrid-video]');
+          if (!video) return;
+          video.controls = true;
+          const cleanup = () => {
+            if (!document.fullscreenElement) {
+              video.controls = false;
+              document.removeEventListener('fullscreenchange', cleanup);
+            }
+          };
+          document.addEventListener('fullscreenchange', cleanup);
+          if (video.requestFullscreen) {
+            video.requestFullscreen().catch(() => { video.controls = false; });
+          } else if ((video as any).webkitEnterFullscreen) {
+            (video as any).webkitEnterFullscreen();
+          }
+        });
+      });
+      car.querySelectorAll<HTMLButtonElement>('[data-cgrid-play], [data-cgrid-fullscreen]').forEach(btn => {
+        btn.addEventListener('mousedown', e => e.stopPropagation());
+      });
+
+      // Carousel nav
+      const updateNavState = () => {
+        const atStart = index === 0;
+        const atEnd = index === total - 1;
+        if (prevBtn) prevBtn.disabled = atStart;
+        if (nextBtn) nextBtn.disabled = atEnd;
+        if (edgePrev) edgePrev.hidden = atStart;
+        if (edgeNext) edgeNext.hidden = atEnd;
+      };
+
+      const goTo = (next: number) => {
+        if (next < 0 || next >= total || next === index) return;
+        releaseActive();
+        index = next;
+        if (track) track.style.transform = `translateX(-${(100 / total) * index}%)`;
+        if (counter) counter.textContent = String(index + 1);
+        updateNavState();
+      };
+
+      prevBtn?.addEventListener('click', () => goTo(index - 1));
+      nextBtn?.addEventListener('click', () => goTo(index + 1));
+      edgePrev?.addEventListener('click', () => goTo(index - 1));
+      edgeNext?.addEventListener('click', () => goTo(index + 1));
+      viewport?.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(index - 1); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); goTo(index + 1); }
+        else if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+        else if (e.key === 'End') { e.preventDefault(); goTo(total - 1); }
+      });
+
+      updateNavState();
+
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(entries => {
+          for (const e of entries) {
+            if (!e.isIntersecting && activeCell) stopAll();
+          }
+        }, { threshold: 0 });
+        io.observe(car);
+      }
+    });
+  })();
+</script>

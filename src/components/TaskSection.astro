@@ -1,0 +1,93 @@
+---
+import ComparisonGrid from './ComparisonGrid.astro';
+
+interface TaskData {
+  id: string;
+  order: number;
+  title: string;
+  short_title?: string;
+  description: string;
+}
+
+interface Props {
+  task: TaskData;
+}
+const { task } = Astro.props;
+const orderPad = String(task.order).padStart(2, '0');
+---
+<article class="task-section" id={`task-${task.id}`}>
+  <header class="task-section__header">
+    <div class="task-section__title-row">
+      <span class="task-section__order mono" aria-hidden="true">{orderPad}</span>
+      <h3 class="task-section__title">{task.title}</h3>
+    </div>
+    {task.description && (
+      <p class="task-section__description" set:html={task.description}></p>
+    )}
+  </header>
+  <ComparisonGrid taskId={task.id} />
+</article>
+
+<style>
+  .task-section {
+    position: relative;
+    margin-top: var(--space-8);
+    padding-top: var(--space-7);
+  }
+  .task-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 540px;
+    height: 1px;
+    background: var(--gradient-divider);
+    opacity: 0.6;
+  }
+  .task-section:first-of-type {
+    margin-top: 0;
+    padding-top: 0;
+  }
+  .task-section:first-of-type::before { display: none; }
+
+  .task-section__header {
+    margin-bottom: var(--space-5);
+    max-width: var(--container-prose);
+  }
+  .task-section__title-row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    margin-bottom: var(--space-2);
+  }
+  .task-section__order {
+    font-family: var(--font-mono);
+    font-size: var(--fs-lg);
+    font-weight: 500;
+    background: var(--gradient-accent);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+  .task-section__title {
+    margin: 0;
+    font-size: var(--fs-xl);
+    color: var(--color-fg);
+    letter-spacing: -0.01em;
+  }
+  .task-section__description {
+    margin: var(--space-3) 0 0;
+    color: var(--color-fg-muted);
+    font-size: var(--fs-base);
+    line-height: 1.6;
+    max-width: var(--container-prose);
+  }
+  .task-section__description em {
+    font-style: italic;
+    color: var(--color-accent-hover);
+  }
+</style>

@@ -1,0 +1,7 @@
+{
+  "id": "comprehensive",
+  "order": 3,
+  "title": "Comprehensive Audio Generation",
+  "short_title": "Compr.",
+  "description": "Our method generates comprehensive audio from rich text prompts with <em>diverse semantic</em> details."
+}

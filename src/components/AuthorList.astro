@@ -1,0 +1,81 @@
+---
+interface Author {
+  name: string;
+  affiliations: number[];
+  url?: string;
+  is_corresponding?: boolean;
+  equal_contribution?: boolean;
+}
+
+interface Props {
+  authors: Author[];
+  affiliations: string[];
+}
+
+const { authors, affiliations } = Astro.props;
+
+const hasEqual = authors.some(a => a.equal_contribution);
+const hasCorresp = authors.some(a => a.is_corresponding);
+// With only one affiliation, the "1" superscript next to every name is noise
+// — drop the index and just print the affiliation as a single line below.
+const showAffIndex = affiliations.length > 1;
+---
+<div class="authors">
+  <p class="authors__list">
+    {authors.map((a, i) => {
+      const supers: string[] = [];
+      if (showAffIndex) a.affiliations.forEach(n => supers.push(String(n + 1)));
+      if (a.equal_contribution) supers.push('*');
+      if (a.is_corresponding) supers.push('†');
+      const Tag = a.url ? 'a' : 'span';
+      const props = a.url ? { href: a.url, target: '_blank', rel: 'noopener noreferrer' } : {};
+      return (
+        <>
+          <Tag class="authors__name" {...props}>
+            {a.name}{supers.length > 0 && <sup class="mono">{supers.join(',')}</sup>}
+          </Tag>
+          {i < authors.length - 1 && <span class="authors__sep">,&nbsp;</span>}
+        </>
+      );
+    })}
+  </p>
+  {affiliations.length > 0 && (
+    <p class="authors__affiliations mono">
+      {affiliations.map((aff, i) => (
+        <>
+          {showAffIndex && <sup>{i + 1}</sup>}{aff}
+          {i < affiliations.length - 1 && <span class="authors__sep">&nbsp;·&nbsp;</span>}
+        </>
+      ))}
+    </p>
+  )}
+  {(hasEqual || hasCorresp) && (
+    <p class="authors__notes mono">
+      {hasEqual && <span><sup>*</sup>Equal contribution</span>}
+      {hasEqual && hasCorresp && <span>&nbsp;·&nbsp;</span>}
+      {hasCorresp && <span><sup>†</sup>Corresponding author</span>}
+    </p>
+  )}
+</div>
+
+<style>
+  .authors {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .authors__list {
+    font-size: var(--fs-md);
+    line-height: 1.5;
+    color: var(--color-fg);
+  }
+  .authors__name { font-weight: 500; text-decoration: none; }
+  .authors__name sup { font-weight: 400; color: var(--color-fg-muted); font-size: 0.7em; padding-left: 1px; }
+  a.authors__name:hover { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
+  .authors__affiliations,
+  .authors__notes {
+    font-size: var(--fs-sm);
+    color: var(--color-fg-muted);
+  }
+  .authors__affiliations sup { color: var(--color-fg-subtle); padding-right: 2px; }
+</style>

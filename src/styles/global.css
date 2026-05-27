@@ -1,0 +1,161 @@
+@import './tokens.css';
+
+/* ───── Reset ───── */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html, body { height: 100%; }
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  font-family: var(--font-serif);
+  font-size: var(--fs-base);
+  line-height: var(--lh-base);
+  color: var(--color-fg);
+  background:
+    /* warm-cool gradient haze */
+    radial-gradient(ellipse 1200px 600px at 50% -10%, rgba(139, 140, 248, 0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 900px 500px at 90% 110%, rgba(168, 85, 247, 0.08) 0%, transparent 60%),
+    var(--color-bg);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img, picture, video, canvas, svg { display: block; max-width: 100%; }
+input, button, textarea, select { font: inherit; color: inherit; }
+p, h1, h2, h3, h4, h5, h6 { overflow-wrap: break-word; }
+
+/* ───── Headings ───── */
+h1, h2, h3, h4 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  letter-spacing: -0.01em;
+  color: var(--color-fg);
+}
+h1 { font-size: var(--fs-3xl); }
+h2 { font-size: var(--fs-2xl); }
+h3 { font-size: var(--fs-xl); }
+h4 { font-size: var(--fs-lg); }
+
+/* ───── Mono / muted ───── */
+.mono { font-family: var(--font-mono); font-size: 0.9em; }
+.muted { color: var(--color-fg-muted); }
+
+/* ───── Links ───── */
+a {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in oklab, var(--color-accent-hover) 40%, transparent);
+  transition: color var(--dur-fast) var(--ease-out),
+              text-decoration-color var(--dur-fast) var(--ease-out);
+}
+a:hover {
+  color: #fff;
+  text-decoration-color: var(--color-accent-hover);
+}
+
+/* ───── Code ───── */
+code, pre, kbd {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+code {
+  background: var(--color-code-bg);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+}
+pre {
+  background: var(--color-code-bg);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+}
+pre code { background: transparent; padding: 0; border: 0; }
+
+/* ───── Layout containers ───── */
+.container {
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--space-5);
+}
+.container--prose { max-width: var(--container-prose); }
+.container--wide  { max-width: var(--container-wide); }
+
+/* ───── Prose ───── */
+.prose p { margin-top: var(--space-4); }
+.prose p:first-child { margin-top: 0; }
+.prose h2, .prose h3 { margin-top: var(--space-6); margin-bottom: var(--space-3); }
+.prose ul, .prose ol { margin: var(--space-3) 0; padding-left: var(--space-5); }
+.prose li + li { margin-top: var(--space-1); }
+.prose blockquote {
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-accent-soft);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  font-style: italic;
+  color: var(--color-fg-muted);
+}
+
+/* ───── Visually hidden ───── */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important; height: 1px !important;
+  padding: 0 !important; margin: -1px !important;
+  overflow: hidden !important; clip: rect(0,0,0,0) !important;
+  white-space: nowrap !important; border: 0 !important;
+}
+
+/* ───── Anchor offset for sticky nav ───── */
+:target,
+[id] {
+  scroll-margin-top: calc(var(--nav-h) + var(--space-4));
+}
+
+/* ───── Selection & focus ───── */
+::selection {
+  background: color-mix(in oklab, var(--color-accent) 35%, transparent);
+  color: #fff;
+}
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ───── Decorative utilities ───── */
+.divider {
+  height: 1px;
+  background: var(--gradient-divider);
+  border: 0;
+  margin: var(--space-7) 0;
+}
+
+.dot-grid {
+  background-image: var(--pattern-dots);
+  background-size: 24px 24px;
+}
+
+/* gradient accent text — used on hero eyebrow etc. */
+.text-gradient {
+  background: var(--gradient-accent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

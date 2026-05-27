@@ -1,0 +1,7 @@
+{
+  "task_id": "comprehensive",
+  "sample_id": "sample-1",
+  "model_id": "ours",
+  "video_path": "videos/comprehensive/sample-1/Ours.mp4",
+  "poster_path": "posters/comprehensive/sample-1/Ours.jpg"
+}

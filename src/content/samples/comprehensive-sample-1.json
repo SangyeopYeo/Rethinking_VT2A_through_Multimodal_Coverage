@@ -1,0 +1,8 @@
+{
+  "task_id": "comprehensive",
+  "sample_id": "sample-1",
+  "order": 1,
+  "caption": "TODO: caption for comprehensive sample-1",
+  "input_text": "A dog barking in the background of music",
+  "input_video": "videos/_inputs/comprehensive/sample-1.mp4"
+}

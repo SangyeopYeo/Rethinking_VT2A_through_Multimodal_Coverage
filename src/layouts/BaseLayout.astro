@@ -1,0 +1,66 @@
+---
+import '@/styles/global.css';
+
+interface PaperMeta {
+  title: string;
+  short_title?: string;
+  authors?: { name: string }[];
+  venue?: string;
+  year?: number;
+}
+
+interface Props {
+  title?: string;
+  description?: string;
+  paper?: PaperMeta;
+}
+
+const { title, description, paper } = Astro.props;
+// paper.title may contain embedded "\n" for hero line-breaks — flatten for metadata
+const flatTitle = (title || paper?.title || 'Paper Project Page').replace(/\s+/g, ' ').trim();
+const docTitle = flatTitle;
+const docDesc = description || `Project page for ${flatTitle}.`;
+const base = import.meta.env.BASE_URL;
+// TODO: replace og.svg with a real 1200x630 PNG before release for best social previews
+const ogImage = `${base}og.svg`.replace(/\/+/g, '/');
+const favicon = `${base}favicon.svg`.replace(/\/+/g, '/');
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'http://localhost').toString();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>{docTitle}</title>
+    <meta name="description" content={docDesc} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content={docTitle} />
+    <meta property="og:description" content={docDesc} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:url" content={canonical} />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={docTitle} />
+    <meta name="twitter:description" content={docDesc} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <!-- Font preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;500;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <a id="top" tabindex="-1"></a>
+    <slot />
+  </body>
+</html>

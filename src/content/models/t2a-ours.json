@@ -1,0 +1,7 @@
+{
+  "task_id": "t2a",
+  "model_id": "ours",
+  "display_name": "Ours",
+  "is_ours": true,
+  "order": 0
+}

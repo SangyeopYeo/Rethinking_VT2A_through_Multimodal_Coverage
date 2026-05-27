@@ -1,0 +1,156 @@
+---
+interface Links {
+  paper?: string;
+  arxiv?: string;
+  code?: string;
+  video?: string;
+}
+
+interface Props {
+  links: Links;
+  hasBibtex?: boolean;
+}
+
+const { links, hasBibtex = false } = Astro.props;
+
+const isReal = (v?: string) => !!v && !v.startsWith('TODO');
+
+type IconName = 'paper' | 'arxiv' | 'code' | 'video' | 'bibtex';
+
+interface Entry {
+  label: string;
+  href: string | undefined;
+  icon: IconName;
+  internal: boolean;
+  enabled: boolean;
+}
+
+const raw: { label: string; href: string | undefined; icon: IconName; internal: boolean }[] = [
+  { label: 'Paper',  href: links.paper,  icon: 'paper',  internal: false },
+  { label: 'arXiv',  href: links.arxiv,  icon: 'arxiv',  internal: false },
+  { label: 'Code',   href: links.code,   icon: 'code',   internal: false },
+  { label: 'Video',  href: links.video,  icon: 'video',  internal: false },
+];
+if (hasBibtex) {
+  raw.push({ label: 'BibTeX', href: '#bibtex', icon: 'bibtex', internal: true });
+}
+
+const entries: Entry[] = raw.map(e => ({
+  ...e,
+  enabled: e.internal || isReal(e.href),
+}));
+---
+<nav class="linkbar" aria-label="Paper resources">
+  {entries.map(e => (
+    e.enabled && e.href ? (
+      <a
+        class="linkbar__item"
+        href={e.href}
+        target={e.internal ? undefined : '_blank'}
+        rel={e.internal ? undefined : 'noopener noreferrer'}
+      >
+        <span class="linkbar__icon" aria-hidden="true">
+          {e.icon === 'paper' && (
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <path d="M14 2v6h6M8 13h8M8 17h5"></path>
+            </svg>
+          )}
+          {e.icon === 'arxiv' && (
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7l9 12 9-12M7 3l5 5 5-5"></path>
+            </svg>
+          )}
+          {e.icon === 'code' && (
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 18l6-6-6-6M8 6l-6 6 6 6"></path>
+            </svg>
+          )}
+          {e.icon === 'video' && (
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="6" width="14" height="12" rx="2"></rect>
+              <path d="M22 8l-6 4 6 4V8z"></path>
+            </svg>
+          )}
+          {e.icon === 'bibtex' && (
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 4h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"></path>
+              <path d="M14 4v6h6"></path>
+            </svg>
+          )}
+        </span>
+        <span class="linkbar__label">{e.label}</span>
+      </a>
+    ) : (
+      <span
+        class="linkbar__item is-disabled"
+        aria-disabled="true"
+        title="Link not yet provided"
+      >
+        <span class="linkbar__icon" aria-hidden="true">
+          {e.icon === 'paper' && (
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <path d="M14 2v6h6M8 13h8M8 17h5"></path>
+            </svg>
+          )}
+          {e.icon === 'arxiv' && (
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7l9 12 9-12M7 3l5 5 5-5"></path>
+            </svg>
+          )}
+          {e.icon === 'code' && (
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 18l6-6-6-6M8 6l-6 6 6 6"></path>
+            </svg>
+          )}
+          {e.icon === 'video' && (
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="6" width="14" height="12" rx="2"></rect>
+              <path d="M22 8l-6 4 6 4V8z"></path>
+            </svg>
+          )}
+        </span>
+        <span class="linkbar__label">{e.label}</span>
+      </span>
+    )
+  ))}
+</nav>
+
+<style>
+  .linkbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    justify-content: center;
+  }
+  .linkbar__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 8px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease-out),
+                border-color var(--dur-fast) var(--ease-out),
+                background var(--dur-fast) var(--ease-out);
+  }
+  a.linkbar__item:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+  }
+  .linkbar__item.is-disabled {
+    color: var(--color-fg-subtle);
+    border-style: dashed;
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  .linkbar__icon { display: inline-flex; }
+</style>

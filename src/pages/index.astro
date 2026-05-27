@@ -1,0 +1,128 @@
+---
+import { getEntry, getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import NavBar from '@/components/NavBar.astro';
+import Hero from '@/components/Hero.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import TaskSection from '@/components/TaskSection.astro';
+import PaperFigure from '@/components/PaperFigure.astro';
+import BibTeXBlock from '@/components/BibTeXBlock.astro';
+
+const paperEntry = await getEntry('paper', 'main');
+const abstractEntry = await getEntry('abstract', 'main');
+
+if (!paperEntry || !abstractEntry) {
+  throw new Error('Missing required content: paper/main.json or abstract/main.md');
+}
+
+const paper = paperEntry.data;
+const { Content: AbstractContent } = await abstractEntry.render();
+
+const tasks = (await getCollection('tasks')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const hasBibtex = !!paper.bibtex && paper.bibtex.trim().length > 0;
+// Architecture section is always shown (placeholder card if no asset yet)
+const archTitle = paper.architecture_title || 'Architecture';
+const brand = paper.short_title || paper.title;
+---
+<BaseLayout title={paper.title} paper={paper}>
+  <NavBar brand={brand} hasBibtex={hasBibtex} hasArchitecture={true} />
+
+  <main id="main">
+    <Hero paper={paper} />
+
+    <section class="container container--prose" aria-labelledby="abstract">
+      <SectionHeading id="abstract" label="abstract" titleHidden>Abstract</SectionHeading>
+      <article class="prose"><AbstractContent /></article>
+    </section>
+
+    <section class="container container--wide" aria-labelledby="architecture">
+      <SectionHeading id="architecture" label="architecture" titleHidden>{archTitle}</SectionHeading>
+      <PaperFigure
+        pdf={paper.architecture_pdf}
+        image={paper.architecture_image}
+        video={paper.architecture_video}
+        ariaLabel={archTitle}
+        placeholderHint='Drop a PDF at public/architecture.pdf and set paper.architecture_pdf = "architecture.pdf" in src/content/paper/main.json.'
+      />
+    </section>
+
+    <section class="container container--wide" aria-labelledby="results">
+      <SectionHeading id="results" label="results" titleHidden>Results</SectionHeading>
+      <p class="results-intro">
+        Click a model's <span class="mono">▶</span> button to listen.
+      </p>
+      {tasks.map(t => <TaskSection task={t.data} />)}
+    </section>
+
+    {hasBibtex && (
+      <section class="container container--prose" aria-labelledby="bibtex">
+        <SectionHeading id="bibtex" label="cite">BibTeX</SectionHeading>
+        <BibTeXBlock content={paper.bibtex!} />
+      </section>
+    )}
+  </main>
+
+  <footer class="site-footer container container--wide">
+    <p class="mono">
+      Built with <a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a>
+      {paper.links.code && !paper.links.code.startsWith('TODO') && (
+        <>
+          {' · '}
+          <a href={paper.links.code} target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+        </>
+      )}
+    </p>
+    <p class="mono muted">
+      <a href="#top">↑ Back to top</a>
+    </p>
+  </footer>
+</BaseLayout>
+
+<style>
+  .results-intro {
+    max-width: var(--container-prose);
+    color: var(--color-fg-muted);
+    font-size: var(--fs-base);
+    margin-bottom: var(--space-4);
+  }
+  .results-intro .ours {
+    background: var(--gradient-accent);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-weight: 600;
+  }
+  .results-intro .mono {
+    color: var(--color-fg);
+    background: var(--color-accent-soft);
+    padding: 1px 6px;
+    border-radius: var(--radius-sm);
+  }
+
+  .site-footer {
+    position: relative;
+    margin-top: var(--space-10);
+    padding-block: var(--space-7);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    font-size: var(--fs-sm);
+    color: var(--color-fg-muted);
+  }
+  .site-footer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--gradient-divider);
+  }
+  .site-footer a { color: var(--color-fg-muted); }
+  .site-footer a:hover { color: var(--color-accent-hover); }
+</style>

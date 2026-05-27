@@ -1,0 +1,31 @@
+{
+  "title": "Rethinking Video-and-Text-to-Audio Generation\nthrough Multimodal Coverage",
+  "short_title": "Rethinking Video-and-Text-to-Audio Generation through Multimodal Coverage",
+  "authors": [
+    { "name": "Sangyeop Yeo", "affiliations": [0]},
+    { "name": "Yoojin Jang", "affiliations": [0]},
+    { "name": "Saad Mourafik", "affiliations": [0] },
+    { "name": "Arda Senocak", "affiliations": [0] },
+    { "name": "Jaejun Yoo", "affiliations": [0], "is_corresponding": true }
+  ],
+  "affiliations": [
+    "Ulsan National Institute of Science and Technology"
+  ],
+  "venue": "arXiv",
+  "year": 2026,
+  "links": {
+    "paper": "TODO: https://arxiv.org/pdf/XXXX.XXXXX.pdf",
+    "arxiv": "TODO: https://arxiv.org/abs/XXXX.XXXXX",
+    "code": "TODO: https://github.com/USERNAME/REPO",
+    "video": "TODO: https://www.youtube.com/watch?v=XXXX"
+  },
+  "teaser_image": "",
+  "teaser_video": "",
+  "teaser_pdf": "teaser.pdf",
+  "teaser_title": "Audio Modality Coverage in Multimodal Representations",
+  "architecture_image": "",
+  "architecture_video": "",
+  "architecture_pdf": "images/architecture.pdf",
+  "architecture_title": "Architecture",
+  "bibtex": "@inproceedings{TODO_CITEKEY,\n  title     = {TODO: Paper Title},\n  author    = {TODO: First Author and Second Author and Third Author and Senior Author},\n  booktitle = {TODO: Venue},\n  year      = {2026}\n}"
+}

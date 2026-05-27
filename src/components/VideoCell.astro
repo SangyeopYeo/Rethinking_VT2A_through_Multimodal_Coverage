@@ -1,0 +1,310 @@
+---
+interface Props {
+  videoPath?: string;
+  posterPath?: string;
+  modelId: string;
+  modelName: string;
+  sampleId: string;
+  isOurs?: boolean;
+}
+
+const { videoPath, posterPath, modelId, modelName, sampleId, isOurs = false } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const join = (p: string) => `${base}${p}`.replace(/\/+/g, '/');
+
+const fallbackPoster = join('posters/_placeholder.svg');
+const poster = posterPath ? join(posterPath) : fallbackPoster;
+const src = videoPath ? join(videoPath) : '';
+const ariaLabel = `${modelName} output for ${sampleId}`;
+---
+<div
+  class:list={["vcell", isOurs && "is-ours"]}
+  data-model={modelId}
+  data-sample={sampleId}
+>
+  <header class="vcell__head">
+    {isOurs ? (
+      <span class="vcell__badge mono" title="Our method">{modelName}</span>
+    ) : (
+      <span class="vcell__name">{modelName}</span>
+    )}
+  </header>
+
+  <div class="vcell__stage">
+    {src ? (
+      <>
+        <video
+          class="vcell__video"
+          data-cgrid-video
+          data-model-id={modelId}
+          data-model-name={modelName}
+          data-sample-id={sampleId}
+          data-is-ours={String(isOurs)}
+          src={src}
+          poster={poster}
+          muted
+          playsinline
+          preload="metadata"
+          aria-label={ariaLabel}
+        ></video>
+
+        {/* Speaker badge — visible only while this cell is active */}
+        <span class="vcell__active-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </span>
+
+        {/* Play / pause toggle — same button, icon swaps via .is-active */}
+        <button class="vcell__play" type="button" data-cgrid-play aria-label={`Play or pause ${ariaLabel}`}>
+          <svg class="vcell__icon vcell__icon--play" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+            <path d="M8 5.14v13.72a1 1 0 0 0 1.55.83l10.36-6.86a1 1 0 0 0 0-1.66L9.55 4.31A1 1 0 0 0 8 5.14z"></path>
+          </svg>
+          <svg class="vcell__icon vcell__icon--pause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+            <rect x="6.5" y="5" width="4" height="14" rx="1.5"></rect>
+            <rect x="13.5" y="5" width="4" height="14" rx="1.5"></rect>
+          </svg>
+        </button>
+
+        <button class="vcell__fullscreen" type="button" data-cgrid-fullscreen aria-label={`Fullscreen ${ariaLabel}`}>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"></path>
+          </svg>
+        </button>
+      </>
+    ) : (
+      <div class="vcell__missing" role="img" aria-label={`${modelName} output not available`}>
+        <img src={fallbackPoster} alt="" />
+        <span class="vcell__missing-label mono">N/A</span>
+      </div>
+    )}
+  </div>
+</div>
+
+<style>
+  .vcell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .vcell__head {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--space-2);
+    padding-inline: 4px;
+    min-height: 24px;
+  }
+  .vcell__name {
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    color: var(--color-fg);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+  }
+  .vcell__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--gradient-accent);
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: var(--radius-sm);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    box-shadow: var(--shadow-glow);
+  }
+
+  /* ───── Stage ───── */
+  .vcell__stage {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow var(--dur-base) var(--ease-out),
+                transform var(--dur-base) var(--ease-out),
+                border-color var(--dur-base) var(--ease-out);
+  }
+  .vcell__stage:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+  .vcell.is-ours .vcell__stage {
+    border-color: transparent;
+    box-shadow: 0 0 0 2px var(--color-ours), var(--shadow-sm);
+  }
+  .vcell.is-active .vcell__stage {
+    border-color: transparent;
+    box-shadow: 0 0 0 3px var(--color-accent), var(--shadow-md), var(--shadow-glow);
+  }
+  .vcell.is-ours.is-active .vcell__stage {
+    box-shadow: 0 0 0 3px var(--color-ours), var(--shadow-md), var(--shadow-glow);
+  }
+
+  .vcell__video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+    display: block;
+    cursor: pointer;
+  }
+
+  /* ───── Active speaker badge ───── */
+  .vcell__active-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    background: var(--gradient-accent);
+    color: #fff;
+    border-radius: 999px;
+    z-index: 2;
+    pointer-events: none;
+    box-shadow: var(--shadow-glow);
+  }
+  .vcell.is-active .vcell__active-badge { display: inline-flex; }
+
+  /* ───── Play / pause toggle (glass morphism) ───── */
+  .vcell__play {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 64px;
+    height: 64px;
+    padding: 0;
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 999px;
+    color: #fff;
+    cursor: pointer;
+    background: rgba(20,20,28,0.42);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    box-shadow:
+      0 6px 22px rgba(0,0,0,0.45),
+      inset 0 1px 0 rgba(255,255,255,0.18);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    transition:
+      background var(--dur-base) var(--ease-out),
+      border-color var(--dur-base) var(--ease-out),
+      transform var(--dur-base) var(--ease-spring),
+      box-shadow var(--dur-base) var(--ease-out),
+      opacity var(--dur-fast) var(--ease-out);
+  }
+  .vcell__play .vcell__icon {
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5));
+  }
+  .vcell__icon--play { transform: translateX(1px); }
+
+  /* Show only ONE icon at a time. */
+  .vcell__icon--pause { display: none !important; }
+  .vcell.is-active .vcell__icon--play  { display: none !important; }
+  .vcell.is-active .vcell__icon--pause { display: inline-block !important; }
+
+  .vcell__stage:hover .vcell__play {
+    background: var(--gradient-accent);
+    border-color: transparent;
+    transform: scale(1.06);
+    box-shadow:
+      0 10px 32px var(--color-accent-glow),
+      inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  .vcell.is-active .vcell__play {
+    width: 48px;
+    height: 48px;
+    opacity: 0.45;
+    background: rgba(20,20,28,0.55);
+  }
+  .vcell.is-active .vcell__stage:hover .vcell__play {
+    opacity: 1;
+    background: var(--gradient-accent);
+    border-color: transparent;
+    transform: scale(1.08);
+    box-shadow:
+      0 10px 32px var(--color-accent-glow),
+      inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+
+  /* ───── Fullscreen — corner ───── */
+  .vcell__fullscreen {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: var(--radius-md);
+    color: #fff;
+    background: rgba(20,20,28,0.5);
+    backdrop-filter: blur(10px) saturate(140%);
+    -webkit-backdrop-filter: blur(10px) saturate(140%);
+    cursor: pointer;
+    opacity: 0;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+      opacity var(--dur-fast) var(--ease-out),
+      background var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+  }
+  .vcell__stage:hover .vcell__fullscreen,
+  .vcell__stage:focus-within .vcell__fullscreen { opacity: 1; }
+  .vcell__fullscreen:hover {
+    background: var(--gradient-accent);
+    border-color: transparent;
+    transform: scale(1.08);
+  }
+  .vcell__fullscreen:focus-visible { opacity: 1; }
+
+  /* ───── Missing ───── */
+  .vcell__missing {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    color: var(--color-fg-muted);
+    background: var(--color-code-bg);
+    position: relative;
+  }
+  .vcell__missing img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    position: absolute;
+    inset: 0;
+    opacity: 0.85;
+  }
+  .vcell__missing-label {
+    position: relative;
+    padding: 3px 10px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    border-radius: var(--radius-sm);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.08em;
+  }
+</style>

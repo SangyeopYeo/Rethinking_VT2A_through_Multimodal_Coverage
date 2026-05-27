@@ -1,0 +1,7 @@
+{
+  "id": "t2a",
+  "order": 2,
+  "title": "Text-Conditioned Audio Generation",
+  "short_title": "T → A",
+  "description": "Our method controls generated audio with text while preserving temporal alignment with the video, enabling <em>creative</em> and <em>imaginative</em> audible videos."
+}

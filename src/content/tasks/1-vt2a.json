@@ -1,0 +1,7 @@
+{
+  "id": "vt2a",
+  "order": 1,
+  "title": "Video + Text → Audio",
+  "short_title": "V+T → A",
+  "description": "Our method generates audio that is both semantically and temporally aligned by effectively <em>covering temporal cues from the visual modality</em> and <em>semantic cues from the text modality</em>."
+}
